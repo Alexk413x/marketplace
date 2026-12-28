@@ -1,6 +1,8 @@
 # The Library
 
-Claude Code plugins that each work on their own and work better together.
+Plugins that each work on their own and work better together. The catalog is
+`.claude-plugin/marketplace.json`. Claude Code, Grok Build, Copilot CLI, and Codex CLI
+read that file directly, so this repository does not ship a second marketplace manifest.
 
 ## Install
 
@@ -43,6 +45,65 @@ claude plugin marketplace add Alexk413x/marketplace
   ```
 
 Each plugin has its own licence in its repository.
+
+## Other CLIs
+
+The marketplace name is `alexk413x` in every CLI below. Adding the marketplace does not
+install a plugin. A plugin showing up in a catalog does not mean every Claude Code
+feature works in that CLI; follow the plugin's own client setup.
+
+### Grok Build
+
+Grok reads `.claude-plugin/marketplace.json`. Its docs also name
+`.grok-plugin/marketplace.json`, which is not required here.
+
+```sh
+grok plugin marketplace add Alexk413x/marketplace
+grok plugin install ide-agent-tabs@alexk413x --trust
+```
+
+Use the same `grok plugin install <plugin>@alexk413x --trust` form for the other
+plugins. Without `--trust`, Grok asks for confirmation and does not install.
+
+### Codex CLI
+
+Codex reads `.claude-plugin/marketplace.json`. If `.agents/plugins/marketplace.json`
+is also present, Codex prefers that file, so do not add one unless it lists the same
+git sources.
+
+```sh
+codex plugin marketplace add Alexk413x/marketplace
+codex plugin add ide-agent-tabs@alexk413x
+```
+
+### Antigravity CLI
+
+Antigravity CLI 1.6.4 has no `agy plugin marketplace` command. `agy plugin validate`
+can read `.claude-plugin/marketplace.json`, but it skips every entry here because each
+source is a git URL with no `sha256`. Antigravity marketplace entries are downloadable
+archives (`"type": "archive"`) with a `sha256` and a plugin `version`. A git-backed
+custom marketplace looks for `.antigravity-plugin/marketplace.json` or
+`.agents/plugins/marketplace.json`. Do not put an archive catalog in
+`.agents/plugins/marketplace.json`: Codex prefers that path and then lists none of
+these plugins.
+
+An archive catalog is also not a drop-in for these releases. Validating GitHub
+`release` zip archives failed for Agent Tabs, Sentinel Swarm, and The Index, because
+those archives are Claude Code plugins: marketplace loading does not convert them,
+while `agy plugin install` does. Codebase KG validated with a warning. The zip
+`sha256` also changes whenever the `release` branch moves, so a checked-in checksum
+would go stale on every plugin release.
+
+Install each published plugin from its `release` branch instead:
+
+```sh
+agy plugin install https://github.com/Alexk413x/ide-agent-tabs/tree/release
+agy plugin install https://github.com/Alexk413x/codebase-kg/tree/release
+agy plugin install https://github.com/Alexk413x/sentinel-swarm/tree/release
+agy plugin install https://github.com/Alexk413x/the-index/tree/release
+```
+
+The default branch of each plugin repository is `main`, so include `/tree/release`.
 
 ## Copilot CLI
 
